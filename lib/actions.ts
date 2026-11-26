@@ -10,6 +10,7 @@ import {
   toLines,
   type MeetingFormState,
 } from './meeting-form';
+import { requireUser } from './dal';
 import * as db from './meetings-db';
 import type { Hymn, SpeakerItem } from './types';
 
@@ -141,6 +142,8 @@ export async function createMeeting(
   prevState: MeetingFormState,
   formData: FormData,
 ): Promise<MeetingFormState> {
+  // Server Actions are public endpoints, so check the session here too.
+  await requireUser('/meetings/new');
   const fail = validationFailed(formData);
   const parsed = MeetingFormSchema.safeParse(formDataToValues(formData));
   if (!parsed.success) {
@@ -166,6 +169,7 @@ export async function updateMeeting(
   prevState: MeetingFormState,
   formData: FormData,
 ): Promise<MeetingFormState> {
+  await requireUser(`/meetings/${id}/edit`);
   const fail = validationFailed(formData);
   const parsed = MeetingFormSchema.safeParse(formDataToValues(formData));
   if (!parsed.success) {
@@ -197,6 +201,7 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+  await requireUser('/meetings');
   // Server Actions are public endpoints, so check the id even though it is bound.
   if (!Number.isInteger(id) || id < 1) {
     throw new Error('Invalid meeting id.');

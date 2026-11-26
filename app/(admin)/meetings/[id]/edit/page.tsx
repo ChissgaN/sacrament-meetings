@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import MeetingForm from '@/components/MeetingForm';
 import { updateMeeting } from '@/lib/actions';
+import { requireUser } from '@/lib/dal';
 import { formatLongDate } from '@/lib/dates';
 import { getMeetingById } from '@/lib/meetings-db';
 
@@ -15,6 +16,7 @@ interface EditMeetingPageProps {
 
 export default async function EditMeetingPage({ params }: EditMeetingPageProps) {
   const { id } = await params;
+  await requireUser(`/meetings/${id}/edit`);
 
   // A non-numeric id can never match, so skip the query.
   const meeting = /^\d+$/.test(id) ? await getMeetingById(Number(id)) : undefined;

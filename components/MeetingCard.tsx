@@ -8,12 +8,15 @@ interface MeetingCardProps {
   meeting: SacramentMeeting;
   isCurrent?: boolean;
   isUpcoming?: boolean;
+  /** Shows Edit and Delete; only for signed-in bishopric members. */
+  canManage?: boolean;
 }
 
 export default function MeetingCard({
   meeting,
   isCurrent = false,
   isUpcoming = false,
+  canManage = false,
 }: MeetingCardProps) {
   const dateLabel = formatLongDate(meeting.date);
   const speakerCount = meeting.speakers.filter(
@@ -58,16 +61,18 @@ export default function MeetingCard({
         <p className="text-muted">No sacrament meeting this week</p>
       )}
       {/* z-10 lifts the actions above the card's full-size link overlay. */}
-      <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-2 print:hidden">
-        <Link
-          href={`/meetings/${meeting.id}/edit`}
-          aria-label={`Edit meeting on ${dateLabel}`}
-          className="rounded-md border border-primary px-3 py-1 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
-        >
-          Edit
-        </Link>
-        <DeleteMeetingButton id={meeting.id} dateLabel={dateLabel} />
-      </div>
+      {canManage && (
+        <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-2 print:hidden">
+          <Link
+            href={`/meetings/${meeting.id}/edit`}
+            aria-label={`Edit meeting on ${dateLabel}`}
+            className="rounded-md border border-primary px-3 py-1 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
+          >
+            Edit
+          </Link>
+          <DeleteMeetingButton id={meeting.id} dateLabel={dateLabel} />
+        </div>
+      )}
     </article>
   );
 }

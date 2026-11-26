@@ -1,7 +1,13 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 
-// Leader-facing routes. Authentication is added in Week 05.
+// Leader tools are for signed-in bishopric members only, so keep them out of search results.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
+// Leader-facing routes. proxy.ts and requireUser() (lib/dal.ts) require a signed-in user.
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col gap-6">

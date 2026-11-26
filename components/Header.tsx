@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import Link from 'next/link';
+import AuthStatus from '@/components/AuthStatus';
 import NavLinks, { type NavLink } from '@/components/NavLinks';
 import { formatLongDate, getTodayIso } from '@/lib/dates';
 import { WARD_NAME } from '@/lib/meeting-display';
@@ -32,7 +33,13 @@ export default function Header() {
             </Suspense>
           </p>
         </div>
-        <NavLinks links={links} label="Main" />
+        <div className="flex flex-col items-start gap-2 sm:items-end">
+          <NavLinks links={links} label="Main" />
+          {/* Reads the session cookie at request time, outside the static shell. */}
+          <Suspense fallback={<span className="min-h-8" />}>
+            <AuthStatus />
+          </Suspense>
+        </div>
       </div>
     </header>
   );
